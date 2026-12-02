@@ -1,0 +1,10 @@
+configuration:
+  max_streams:
+    name: Maximale parallele Streams
+    description: Anzahl gleichzeitiger Streams. Die Fritzbox hat in der Regel 4 DVB-C-Tuner.
+  stream_timeout:
+    name: Stream-Timeout (Sekunden)
+    description: Nach dieser Zeit ohne Client wird ein Stream beendet.
+  epg_fetch_interval:
+    name: EPG-Aktualisierung (Sekunden)
+    description: Abstand zwischen zwei automatischen EPG-Abrufen.

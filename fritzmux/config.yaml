@@ -1,0 +1,21 @@
+name: FritzMux
+version: "0.1.0"
+slug: fritzmux
+description: RTSP → HTTP IPTV-Relay für das DVB-C-Fernsehen der Fritzbox (Playlist, EPG, Logos)
+url: https://github.com/moelfus/HassioFritzMux
+arch:
+  - amd64
+  - aarch64
+  - armv7
+startup: application
+boot: auto
+host_network: true
+webui: "http://[HOST]:8181/"
+options:
+  max_streams: 4
+  stream_timeout: 15
+  epg_fetch_interval: 3600
+schema:
+  max_streams: int(1,8)
+  stream_timeout: int(5,600)
+  epg_fetch_interval: int(300,86400)
