@@ -10,7 +10,11 @@ arch:
 startup: application
 boot: auto
 host_network: true
-webui: "http://[HOST]:8181/"
+webui: "http://[HOST]:[PORT:8181]/"
+ports:
+  8181/tcp: 8181
+ports_description:
+  8181/tcp: Web-UI, Playlist, EPG und Streams
 options:
   max_streams: 4
   stream_timeout: 15
