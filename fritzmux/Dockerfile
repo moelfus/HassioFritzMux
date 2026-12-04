@@ -2,8 +2,8 @@ FROM python:3.12-slim
 
 # Upstream-Version: Branch, Tag oder Commit-SHA von
 # https://github.com/ElectronicResearch/fritzmux
-# Für reproduzierbare Builds hier einen festen Commit eintragen.
-ARG FRITZMUX_REF=main
+# Fest gepinnt, weil die Stream-Patches (patches/) auf diesen Stand abgestimmt sind.
+ARG FRITZMUX_REF=e8be8d4645086d338bc559e1b17bc95bc60de989
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PIP_ROOT_USER_ACTION=ignore \
@@ -27,6 +27,11 @@ RUN tar -xzf /tmp/fritzmux.tar.gz --strip-components=1 -C /app \
 # Add-on-Optionen (/data/options.json) an die Upstream-Konfiguration anhängen
 COPY ha_overrides.py /tmp/ha_overrides.py
 RUN cat /tmp/ha_overrides.py >> /app/app/config.py && rm /tmp/ha_overrides.py
+
+# Stream-Korrektur: ein ffmpeg pro Kanal, Daten an alle Clients kopieren,
+# Stopp erst nach stream_timeout ohne Clients (behebt Abbrüche bei Smart-TV-Playern)
+COPY patches /tmp/patches
+RUN python /tmp/patches/apply.py && rm -rf /tmp/patches
 
 EXPOSE 8181
 

@@ -70,18 +70,29 @@ Nach einer Änderung das Add-on neu starten.
     ├── config.yaml          # Add-on-Definition (Optionen, Netzwerk, Architekturen)
     ├── Dockerfile           # Lädt FritzMux aus dem Upstream-Repo und installiert ffmpeg
     ├── ha_overrides.py      # Übernimmt die Add-on-Optionen in die FritzMux-Konfiguration
+    ├── patches/             # Korrekturen am Upstream-Code (Stream-Broadcast), beim Build eingespielt
     ├── DOCS.md              # Dokumentation im Add-on-Tab „Dokumentation“
     ├── CHANGELOG.md
     └── translations/        # Beschriftungen der Optionen (de/en)
 ```
 
+## Änderungen gegenüber Upstream
+
+Das Add-on ersetzt beim Build die Stream-Verwaltung von FritzMux (`patches/`):
+
+- **Ein ffmpeg pro Kanal, Daten an alle Clients kopiert.** Upstream teilt die ffmpeg-Ausgabe zwischen mehreren Verbindungen auf und beendet ffmpeg, sobald *eine* Verbindung endet. Player, die zwei Verbindungen öffnen (z. B. der IPTV-Player unter WebOS), brachen dadurch nach 2–3 Sekunden ab.
+- **Verzögerter Stopp:** ffmpeg läuft nach dem letzten Client noch `stream_timeout` Sekunden weiter; kurze Reconnects starten den Tuner nicht neu.
+- **HEAD-Anfragen** auf `/stream/{id}` werden beantwortet, ohne einen Tuner zu belegen.
+
+`patches/apply.py` bricht den Build mit einer klaren Meldung ab, wenn der Upstream-Code nicht mehr zum Patch passt.
+
 ## Updates
 
-Im `Dockerfile` legt `ARG FRITZMUX_REF` fest, welche Upstream-Version gebaut wird (Standard: `main`). Für reproduzierbare Builds dort einen festen Commit-SHA eintragen.
+Im `Dockerfile` legt `ARG FRITZMUX_REF` fest, welcher Upstream-Commit gebaut wird. Er ist fest gepinnt, weil die Patches darauf abgestimmt sind. Vor einem Wechsel prüfen, ob `app/stream_manager.py` und die Stream-Route in `app/web/routes.py` upstream geändert wurden.
 
 So bringst du eine neue Version auf Home Assistant:
 
-1. `FRITZMUX_REF` anpassen (falls gepinnt).
+1. `FRITZMUX_REF` anpassen und Patches prüfen.
 2. `version` in `fritzmux/config.yaml` erhöhen und `CHANGELOG.md` ergänzen.
 3. Committen und pushen. Home Assistant bietet danach ein Update an und baut das Image neu.
 

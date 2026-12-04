@@ -1,5 +1,5 @@
 name: FritzMux
-version: "0.1.0"
+version: "0.2.0"
 slug: fritzmux
 description: RTSP → HTTP IPTV-Relay für das DVB-C-Fernsehen der Fritzbox (Playlist, EPG, Logos)
 url: https://github.com/moelfus/HassioFritzMux
